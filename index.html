@@ -132,7 +132,6 @@
     .overflow-x-auto > table { min-width: 600px; }
     table thead th { white-space: nowrap; }
     /* navigasi bawah menghormati area aman (garis home iPhone / gesture bar) */
-    nav.fixed.bottom-0 { height: calc(3.5rem + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
     /* monitor lebar: konten ikut melebar, huruf sedikit membesar */
     @media (min-width: 1536px) { .max-w-6xl { max-width: 84rem; } }
     @media (min-width: 1920px) { html { font-size: 17px; } }
@@ -141,6 +140,74 @@
       #screen-app { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
       #view-chat { height: calc(100vh - 8rem - env(safe-area-inset-bottom, 0px)); height: calc(100dvh - 8rem - env(safe-area-inset-bottom, 0px)); }
     }
+    /* ===== REDESIGN v3: navbar bawah, kartu halus, animasi elegan ===== */
+    :root { --ease: cubic-bezier(.16,1,.3,1); --dock-h: 4.25rem; }
+    body { -webkit-font-smoothing: antialiased; letter-spacing: -0.011em; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { transition: transform .18s var(--ease), background-color .2s ease, opacity .2s ease, box-shadow .25s ease; }
+    button:active:not(:disabled) { transform: scale(.97); }
+    :focus-visible { outline: 2px solid var(--active-accent, #007AFF); outline-offset: 2px; }
+
+    header.glass-card { height: 3.75rem; box-shadow: none !important; border-width: 0 0 1px 0 !important; border-color: rgba(120,120,128,.2) !important; }
+    body.theme-light .glass-card, body.theme-custom .glass-card { box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 10px 28px rgba(16,24,40,.06); }
+    body.theme-light header.glass-card, body.theme-custom header.glass-card { box-shadow: none; }
+
+    .app-input:focus { border-color: var(--active-accent, #007AFF) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--active-accent, #007AFF) 22%, transparent) !important; }
+    th { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+    tbody tr { transition: box-shadow .2s ease; }
+    tbody tr:hover { box-shadow: inset 3px 0 0 var(--active-accent, #007AFF); }
+
+    #home-cards > div { position: relative; overflow: hidden; }
+    #home-cards > div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--active-accent, #007AFF), transparent); opacity: .55; }
+    #home-cards p:last-child { font-variant-numeric: tabular-nums; }
+
+    @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes tileIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+    #main-content > section:not(.hide) { animation: viewIn .45s var(--ease) both; }
+    #main-content { padding-bottom: calc(var(--dock-h) + 2.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+    #view-chat { height: calc(100vh - 11rem - env(safe-area-inset-bottom, 0px)) !important; height: calc(100dvh - 11rem - env(safe-area-inset-bottom, 0px)) !important; }
+
+    /* dock navigasi bawah */
+    #dock { position: fixed; left: 50%; bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 45;
+      display: flex; align-items: center; gap: .125rem; padding: .4rem; border-radius: 22px; max-width: calc(100vw - 1rem);
+      backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6); }
+    body.theme-light #dock { background: rgba(255,255,255,.82); border: 1px solid rgba(0,0,0,.07); box-shadow: 0 12px 40px rgba(16,24,40,.16); }
+    body.theme-dark #dock { background: rgba(24,27,34,.84); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+    body.theme-custom #dock { background: rgba(255,255,255,.8); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 12px 40px rgba(16,24,40,.18); }
+    .dock-btn { display: flex; align-items: center; gap: .4rem; height: 2.75rem; padding: 0 .65rem; border-radius: 16px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+    .dock-btn i { font-size: 1.05rem; transition: transform .35s var(--ease); }
+    .dock-btn span { max-width: 0; opacity: 0; overflow: hidden; transition: max-width .4s var(--ease), opacity .25s ease; }
+    .dock-btn.active { background: color-mix(in srgb, var(--active-accent, #007AFF) 13%, transparent); }
+    .dock-btn.active span { max-width: 6rem; opacity: 1; }
+    .dock-btn.active i { transform: translateY(-1px) scale(1.08); }
+    .dock-sep { width: 1px; height: 1.5rem; background: rgba(120,120,128,.28); margin: 0 .15rem; }
+    @media (min-width: 768px) { #dock { gap: .25rem; padding: .45rem; } .dock-btn { padding: 0 1rem; } .dock-btn span { max-width: 7rem; opacity: .9; } }
+
+    /* menu lengkap (sheet) */
+    #sidebar { position: fixed; left: 50%; bottom: calc(var(--dock-h) + 1.5rem + env(safe-area-inset-bottom, 0px)); width: min(94vw, 640px); max-height: 70dvh; overflow-y: auto;
+      padding: 1rem; border-radius: 24px; z-index: 50; transform: translate(-50%, 0); transform-origin: bottom center;
+      transition: transform .4s var(--ease), opacity .25s ease, visibility .4s; }
+    #sidebar.-translate-x-full { transform: translate(-50%, 18px) scale(.96); opacity: 0; visibility: hidden; pointer-events: none; }
+    #sidebar nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+    @media (min-width: 640px) { #sidebar nav { grid-template-columns: repeat(4, 1fr); } }
+    #sidebar .nav-item { flex-direction: column; justify-content: center; text-align: center !important; gap: .45rem; min-height: 5rem; padding: .9rem .4rem !important;
+      font-size: .72rem !important; line-height: 1.2; border: 1px solid rgba(120,120,128,.16); border-radius: 16px !important; }
+    #sidebar .nav-item i { margin: 0 !important; width: auto !important; font-size: 1.2rem; }
+    #sidebar:not(.-translate-x-full) .nav-item { animation: tileIn .45s var(--ease) both; }
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(1){animation-delay:0.03s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(2){animation-delay:0.06s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(3){animation-delay:0.09s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(4){animation-delay:0.12s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(5){animation-delay:0.15s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(6){animation-delay:0.18s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(7){animation-delay:0.21s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(8){animation-delay:0.24s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(9){animation-delay:0.27s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(10){animation-delay:0.30s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(11){animation-delay:0.33s}
+    #sidebar:not(.-translate-x-full) .nav-item:nth-child(12){animation-delay:0.36s}
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body class="theme-light min-h-screen flex flex-col font-sans transition-colors duration-300 overflow-x-hidden">
@@ -203,7 +270,7 @@
     <header class="glass glass-card border-b sticky top-0 z-30 h-16 px-4 md:px-8 flex items-center justify-between shrink-0">
       <div class="flex items-center gap-3">
         <button id="btn-toggle-sidebar" class="p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 transition active:scale-95">
-          <i class="fa-solid fa-bars text-lg"></i>
+          <i class="fa-solid fa-grip text-lg"></i>
         </button>
         <div class="h-9 w-9 rounded-xl overflow-hidden shadow-md bg-white grid place-items-center shrink-0">
           <img src="icon1_putih.png" alt="Logo DCC" class="h-full w-full object-cover" />
@@ -233,12 +300,12 @@
 
     <!-- MAIN BODY -->
     <div class="flex-1 flex overflow-hidden relative">
-      <aside id="sidebar" class="glass-card fixed md:static inset-y-0 left-0 z-50 w-64 border-r p-4 space-y-1.5 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0 flex flex-col justify-between h-full">
-        <div class="flex items-center justify-between pb-3 md:hidden border-b border-black/10 dark:border-white/10 mb-2">
-          <span class="font-bold text-sm">Menu DCC</span>
-          <button id="btn-close-sidebar" class="p-1 opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark text-lg"></i></button>
+      <aside id="sidebar" class="glass-card -translate-x-full" aria-label="Semua menu">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-black/10 dark:border-white/10">
+          <span class="font-bold text-sm">Semua Menu</span>
+          <button id="btn-close-sidebar" class="p-1 opacity-70 hover:opacity-100" aria-label="Tutup"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
-        <nav class="space-y-1.5 flex-1 overflow-y-auto">
+        <nav>
           <button data-view="home" class="nav-item active w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center"><i class="fa-solid fa-house w-6 text-center mr-2.5"></i>Beranda</button>
           <button data-view="computers" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center"><i class="fa-solid fa-computer w-6 text-center mr-2.5"></i>Stok Komputer</button>
           <button data-view="loans" class="nav-item w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center"><i class="fa-solid fa-handshake w-6 text-center mr-2.5"></i>Peminjaman</button>
@@ -255,7 +322,7 @@
             <span>DCC Workspace</span>
           </a>
         </nav>
-        <div class="text-[11px] opacity-70 text-center pt-4 border-t border-black/10 dark:border-white/10 font-medium">
+        <div class="text-[11px] opacity-70 text-center pt-4 mt-3 border-t border-black/10 dark:border-white/10 font-medium">
           Darussalam Computer Center Versi 2.2
         </div>
       </aside>
@@ -791,15 +858,16 @@
       </main>
     </div>
 
-    <!-- IOS BOTTOM NAVIGATION BAR -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 glass-card border-t z-30 h-14 flex items-center justify-around px-2">
-      <button data-view="home" class="bottom-nav-btn active flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-house text-base"></i><span>Beranda</span></button>
-      <button data-view="computers" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-computer text-base"></i><span>Stok</span></button>
-      <button data-view="loans" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-handshake text-base"></i><span>Pinjam</span></button>
-      <button data-view="special-loans" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-box-open text-base"></i><span>Spesial</span></button>
-      <button data-view="serviss" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-screwdriver-wrench text-base"></i><span>Servis</span></button>
-      <button data-view="inventory" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-boxes-stacked text-base"></i><span>Inventaris</span></button>
-      <button data-view="chat" class="bottom-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-medium transition"><i class="fa-solid fa-comments text-base"></i><span>Chat</span></button>
+    <!-- DOCK NAVIGASI BAWAH -->
+    <nav id="dock" aria-label="Navigasi utama">
+      <button data-view="home" class="bottom-nav-btn dock-btn active" title="Beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
+      <button data-view="computers" class="bottom-nav-btn dock-btn" title="Stok"><i class="fa-solid fa-computer"></i><span>Stok</span></button>
+      <button data-view="loans" class="bottom-nav-btn dock-btn" title="Pinjam"><i class="fa-solid fa-handshake"></i><span>Pinjam</span></button>
+      <button data-view="checking" class="bottom-nav-btn dock-btn" title="Cek"><i class="fa-solid fa-clipboard-check"></i><span>Cek</span></button>
+      <button data-view="serviss" class="bottom-nav-btn dock-btn" title="Servis"><i class="fa-solid fa-screwdriver-wrench"></i><span>Servis</span></button>
+      <button data-view="chat" class="bottom-nav-btn dock-btn" title="Chat"><i class="fa-solid fa-comments"></i><span>Chat</span></button>
+      <span class="dock-sep"></span>
+      <button type="button" onclick="document.getElementById('btn-toggle-sidebar').click()" class="bottom-nav-btn dock-btn" title="Semua menu" aria-label="Semua menu"><i class="fa-solid fa-grip"></i><span>Menu</span></button>
     </nav>
   </section>
 
@@ -1497,6 +1565,7 @@
     $("btn-toggle-sidebar").onclick = toggleSidebar;
     $("btn-close-sidebar").onclick = toggleSidebar;
     overlay.onclick = toggleSidebar;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sidebar.classList.contains("-translate-x-full")) toggleSidebar(); });
 
     $("tab-login").onclick = () => { 
       show($("form-login"), true); show($("form-register"), false); 
@@ -1526,7 +1595,7 @@
         onCheckingUnitChange();
       }
       
-      if (!sidebar.classList.contains("-translate-x-full") && window.innerWidth < 768) {
+      if (!sidebar.classList.contains("-translate-x-full")) {
         toggleSidebar();
       }
     }
